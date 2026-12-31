@@ -24,6 +24,10 @@
 <!-- Page-specific styles for Login only -->
 <link rel="stylesheet" href="css/login.css">
 </head>
+<script>fetch("/api/warmup").catch(function () {});</script>
+
+<script>fetch("/api/warmup").catch(function () {});</script>
+
 <body>
 
 <div class="dcs-login dcs-fade-in">
@@ -111,7 +115,7 @@
             type="text"
             id="email"
             name="email"
-            placeholder="e.g., dr.hafsa@kcd.edu.pk"
+            placeholder="e.g., dr.sarah@kcd.edu.pk"
             autocomplete="username"
             required
           />
@@ -163,6 +167,8 @@
         </button>
       </form>
 
+      <p class="dcs-login__democreds">Demo login (sample data): demo.dentist@kcd.edu.pk · DemoAccess123</p>
+
       <div class="dcs-login__footer">
         <div>Don't have an account? <a href="#">Contact your clinic administrator</a></div>
         <div>© 2026 DeepCariesScan · <a href="help.html">Help &amp; About</a></div>
@@ -170,7 +176,7 @@
 
     </div>
   </section>
-
+  
 </div>
 
 <script src="js/theme.js"></script>

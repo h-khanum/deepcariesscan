@@ -372,3 +372,39 @@ html, body {
   .dcs-login__form-header h1 { font-size: 26px; }
   .dcs-login__form-wrap { padding: var(--space-4); }
 }
+
+
+/* ===== Compact, no-scroll layout (desktop) ===== */
+.dcs-login__democreds { margin: 10px 0 0; font-size: 12px; opacity: .85; text-align: center; }
+
+@media (min-width: 901px) {
+  .dcs-login { height: 100vh; height: 100dvh; min-height: 540px; }
+
+  .dcs-login__brand { padding: var(--space-4) var(--space-5) var(--space-3); }
+  .dcs-login__logo-row img { width: 40px; height: 40px; }
+  .dcs-login__headline { font-size: 26px; margin-bottom: var(--space-2); }
+  .dcs-login__subcopy { font-size: 13px; margin-bottom: var(--space-3); }
+  .dcs-login__feature-list { gap: var(--space-2); }
+  .dcs-login__feature-icon { width: 28px; height: 28px; }
+  .dcs-login__disclaimer { padding: var(--space-2) var(--space-3); }
+  .dcs-login__clinic-tag { margin-top: var(--space-2); }
+
+  .dcs-login__form-panel { padding: var(--space-3); overflow-y: auto; }
+  .dcs-login__form-wrap { padding: var(--space-4); }
+  .dcs-login__form-header { margin-bottom: var(--space-3); }
+  .dcs-login__form-header h1 { font-size: 24px; }
+  .dcs-login__form { gap: 12px; }
+  .dcs-login .dcs-input, .dcs-login .dcs-btn { min-height: 40px; }
+  .dcs-login__divider { margin: 0; }
+  .dcs-login__footer { margin-top: 12px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+}
+
+@media (min-width: 901px) and (max-height: 660px) {
+  .dcs-login__brand { padding: var(--space-3) var(--space-5) var(--space-2); }
+  .dcs-login__headline { font-size: 22px; }
+  .dcs-login__subcopy { font-size: 12px; margin-bottom: var(--space-2); }
+  .dcs-login__feature { font-size: 12px; }
+  .dcs-login__form-wrap { padding: var(--space-3); }
+  .dcs-login__form-header { margin-bottom: 12px; }
+  .dcs-login__form { gap: 8px; }
+}

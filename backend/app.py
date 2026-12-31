@@ -29,18 +29,26 @@ import os
 from datetime import date
 
 from flask import (Flask, jsonify, request, send_from_directory, session,
-                   send_file, redirect)
+                   send_file, redirect, abort)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import (CLINIC_SETTINGS_KEY, DEFAULT_CLINIC_SETTINGS,
                       DEFAULT_USER_SETTINGS, get_db, init_db, next_patient_id)
-from inference import run_inference
+from inference import run_inference, warm_up
 from report_pdf import build_report
 
 FRONTEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
-app.secret_key = os.environ.get("DCS_SECRET_KEY", "deepcariesscan-dev-secret-change-me")
+app = Flask(__name__, static_folder=None)
+_secret = os.environ.get("DCS_SECRET_KEY")
+if not _secret:
+    if os.environ.get("DCS_DEV") == "1":
+        _secret = "dev-only-secret-not-for-production"
+    else:
+        raise SystemExit("DCS_SECRET_KEY is not set. For local testing, set DCS_DEV=1 first.")
+app.secret_key = _secret
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.environ.get("DCS_DEV") != "1")
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # 10MB image + overhead
 
 SEVERITY_ORDER = ["e", "d1", "d2", "d3", "p"]
@@ -186,8 +194,22 @@ def index():
     return redirect("/login.html")
 
 
+ALLOWED_DIRS = {"css", "js", "img", "sample-xrays"}
+ALLOWED_EXT = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".ico",
+               ".webp", ".woff", ".woff2"}
+
+
 @app.route("/<path:path>")
 def static_files(path):
+    parts = path.split("/")
+    ext = os.path.splitext(path)[1].lower()
+    in_root_page = len(parts) == 1 and ext == ".html"
+    in_asset_dir = len(parts) > 1 and parts[0] in ALLOWED_DIRS
+    if not (in_root_page or in_asset_dir) or ext not in ALLOWED_EXT \
+            or any(p.startswith(".") for p in parts):
+        abort(404)
+    if ext == ".html" and path not in ("login.html", "404.html") and not session.get("user_id"):
+        return redirect("/login.html")
     return send_from_directory(FRONTEND_DIR, path)
 
 
@@ -471,14 +493,19 @@ def download_report(sid):
 @app.route("/api/analyze", methods=["POST"])
 @dentist_required
 def analyze():
-    import sys
-    print("[DEBUG] /api/analyze route was hit", file=sys.stderr, flush=True)
     file = request.files.get("image")
     if not file:
         return jsonify({"ok": False, "message": "No X-ray image provided."}), 400
 
     image_bytes = file.read()
-    lesions = run_inference(image_bytes)
+    try:
+        import sys, time
+        _t = time.time()
+        lesions = run_inference(image_bytes)
+        print(f"[timing] inference {time.time() - _t:.2f}s for {len(image_bytes) // 1024} KB", file=sys.stderr, flush=True)
+    except Exception:
+        app.logger.exception("Inference failed")
+        return jsonify({"ok": False, "message": "The analysis model is unavailable right now."}), 503
 
     conn = get_db()
     threshold = get_user_settings(conn, session["user_id"])["ai"]["confidenceThreshold"]
@@ -648,7 +675,34 @@ def delete_account():
     session.clear()
     return jsonify({"ok": True})
 
+DEMO_BANNER = (
+    '<div style="background:#F59E0B;color:#0F172A;font:600 14px/1.4 system-ui,sans-serif;'
+    'text-align:center;padding:8px 16px;">Research prototype · Demo with sample X-rays · '
+    'Please don\'t upload identifiable patient images · Decision-support aid, not a diagnosis</div>'
+)
+
+@app.route("/api/warmup")
+def api_warmup():
+    warm_up()
+    return jsonify({"ok": True})
+
+
+@app.after_request
+def add_demo_banner(resp):
+    if (os.environ.get("DCS_DEMO") == "1" and resp.status_code == 200
+            and resp.mimetype == "text/html"):
+        resp.direct_passthrough = False
+        html = resp.get_data(as_text=True)
+        if "<body" in html:
+            i = html.index(">", html.index("<body")) + 1
+            resp.set_data(html[:i] + DEMO_BANNER + html[i:])
+            resp.headers.pop("ETag", None)
+            resp.headers.pop("Last-Modified", None)
+            resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
 
 if __name__ == "__main__":
+    warm_up()
     app.run(host="0.0.0.0", port=5000,
             debug=os.environ.get("DCS_DEBUG") == "1")

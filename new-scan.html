@@ -37,7 +37,7 @@
       </div>
       <div class="dcs-navbar__disclaimer">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        Diagnostic aid — not a final diagnosis
+        Research prototype · Diagnostic aid — not a final diagnosis
       </div>
       <div class="dcs-app__topbar-right">
         <button class="dcs-theme-toggle dcs-glass dcs-focus-ring" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
@@ -131,8 +131,8 @@
                 <label class="dcs-field__label" for="referringClinic">Referring clinic</label>
                 <input class="dcs-input dcs-focus-ring" type="text" id="referringClinic" value="KCD — OPD" />
               </div>
-              <div class="dcs-field">
-                <label class="dcs-field__label">Tooth selection</label>
+                <details class="dcs-tooth-details">
+                  <summary><span class="dcs-field__label">Tooth selection</span> <span class="dcs-field__helper" id="toothSelectionHelper">No teeth selected</span></summary>
                 <div class="dcs-tooth-chart dcs-glass" id="toothChart">
                 <svg class="dcs-tooth-chart-svg" viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Selectable tooth chart">
                   <defs>
@@ -372,9 +372,8 @@
                   </g>
                 </svg>
                 </div>
-                <span class="dcs-field__helper" id="toothSelectionHelper">No teeth selected</span>
-                <input type="hidden" id="selectedTeeth" value="" />
-              </div>
+                  <input type="hidden" id="selectedTeeth" value="" />
+              </details>
             </div>
           </div>
         </div>
@@ -398,7 +397,7 @@
             </div>
             <div class="dcs-upload-note">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-              Uploaded images are analyzed and not stored afterward (§11).
+              Uploaded images are analyzed in memory and kept only if you choose Save to Patient Record. Demo data resets regularly.
             </div>
 
             <!-- Loading state during simulated inference -->
